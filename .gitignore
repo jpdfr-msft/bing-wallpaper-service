@@ -1,0 +1,45 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+
+# Virtual environments and local configuration
+venv/
+.venv/
+env/
+.env/
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Python packaging and coverage
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Temporary and backup files
+*.bak
+*.swp
+*.swo
+*~
