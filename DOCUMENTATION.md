@@ -4,9 +4,10 @@
 <img src="https://img.shields.io/github/license/jpdfr-msft/bing-wallpaper-service" alt="License">
 
 A macOS service that automatically sets the Bing Image of the Day as your:
-- Desktop wallpaper
-- Microsoft Teams background
-- macOS Camera background
+
+- Desktop wallpaper (automatic)
+- Microsoft Teams background (automatic)
+- macOS Camera background (copies to standard directories; manual selection may be required)
 
 ## Features
 
@@ -19,7 +20,7 @@ A macOS service that automatically sets the Bing Image of the Day as your:
 
 - macOS Sequoia or later
 - Python 3.x
-- `requests` library
+- `requests` and `Pillow` (10.1 or later) libraries
 
 ## Quick Install
 
@@ -30,14 +31,16 @@ git clone https://github.com/jpdfr-msft/bing-wallpaper-service.git
 # Enter the directory
 cd bing-wallpaper-service
 
-# Install Python requests if needed
-python3 -m pip install requests
+# Install Python dependencies
+python3 -m pip install requests 'Pillow>=10.1'
+
+# Keep files/emea-dn-logo.jpeg alongside the script
 
 # Make the script executable
 chmod +x bing_wallpaper.py
 
-# Install as a service (runs at login)
-./bing_wallpaper.py --install
+# Install as a service using the current Python environment (runs at login)
+python3 bing_wallpaper.py --install
 ```
 
 ## Manual Usage
@@ -45,15 +48,22 @@ chmod +x bing_wallpaper.py
 If you prefer not to install the service, you can run the script manually:
 
 ```bash
-./bing_wallpaper.py
+python3 bing_wallpaper.py
 ```
 
 ## How It Works
 
 1. **Version Check**: The script checks GitHub for newer versions
 2. **Downloads Image**: Gets the current Bing Image of the Day
-3. **Sets Backgrounds**: Updates desktop wallpaper, Teams backgrounds, and camera backgrounds
+3. **Sets Backgrounds**: Updates desktop wallpaper, Teams backgrounds, and copies camera background images
 4. **Daily Updates**: When installed as a service, runs once per day
+
+The image includes Bing's photo title at the bottom right and, if present,
+`files/emea-dn-logo.jpeg` at the top right. The JPEG has an opaque background. Without the logo file,
+the script logs a warning and produces the image with the title only. Install
+the service from the Python environment where the dependencies are installed.
+
+**Note**: For camera backgrounds, the script copies images to standard directories. You may need to manually select the background in the Camera app's settings, as macOS doesn't provide a documented API for automatically setting camera backgrounds.
 
 ## Verifying the Installation
 
@@ -85,7 +95,7 @@ Proper configuration should show:
 
 - **Error with `requests` module**: Install using `pip3 install requests` or `python3 -m pip install requests`
 - **Permission errors**: Ensure the script is executable with `chmod +x bing_wallpaper.py`
-- **Services not running**: Reinstall the service with `./bing_wallpaper.py --install`
+- **Services not running**: Reinstall the service with `python3 bing_wallpaper.py --install`
 - **Service doesn't start at login**: Try manual reload with `launchctl unload ~/Library/LaunchAgents/com.user.bing-wallpaper-service.plist && launchctl load -w ~/Library/LaunchAgents/com.user.bing-wallpaper-service.plist`
 
 ## License

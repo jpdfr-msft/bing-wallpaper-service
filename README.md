@@ -16,7 +16,11 @@ A simple service that automatically sets the Bing Image of the Day as your:
 
 - macOS Sequoia or later
 - Python 3.x
-- `requests` library (install via `pip install requests`)
+- `requests` and `Pillow` (10.1 or later), installed with `python3 -m pip install requests 'Pillow>=10.1'`
+
+The script overlays `files/emea-dn-logo.jpeg` at the top right of the image.
+The JPEG has an opaque background. Bing's photo title appears at the bottom
+right. If the logo is missing, the image is generated with the title only.
 
 ## Installation
 
@@ -33,16 +37,17 @@ A simple service that automatically sets the Bing Image of the Day as your:
 
 3. **Install as a Launch Agent**:
    ```
-   ./bing_wallpaper.py --install
+  python3 bing_wallpaper.py --install
    ```
-   This will create a launch agent that runs at login and once daily.
+  This will create a launch agent that runs at login and once daily, using the
+  same Python environment. Install the dependencies in that environment first.
 
 ## Manual Usage
 
 If you prefer to run the script manually:
 
 ```
-./bing_wallpaper.py
+python3 bing_wallpaper.py
 ```
 
 ## Automatic Updates
