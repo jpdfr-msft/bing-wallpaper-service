@@ -33,6 +33,7 @@ import time
 import hashlib
 import io
 import textwrap
+import uuid
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -138,8 +139,7 @@ def download_bing_image():
         else:
             logging.warning(f"Logo not found: {logo_path}")
 
-        digest = hashlib.sha256(img_data + title.encode('utf-8') + (logo_data or b'')).hexdigest()[:16]
-        image_name = os.path.join(pictures_dir, f'bing-image-{digest}.jpg')
+        image_name = os.path.join(pictures_dir, 'bing-image-of-the-day.jpg')
         with Image.open(io.BytesIO(img_data)) as source:
             image = source.convert('RGBA')
         width, height = image.size
@@ -267,15 +267,33 @@ def set_teams_background(image_path):
             os.path.expanduser('~/Library/Containers/com.microsoft.teams2/Data/Library/Application Support/Microsoft/MSTeams/Backgrounds/Uploads'),
             os.path.expanduser('~/Library/Application Support/Microsoft/Teams/Backgrounds/Uploads')
         ]
-        
-        teams_filename = "bing-background.jpg"
-        
+
+        with open(image_path, 'rb') as image_file:
+            image_hash = hashlib.sha256(image_file.read()).hexdigest()
+        image_id = uuid.uuid5(uuid.NAMESPACE_URL, f'bing-wallpaper-service:{image_hash}')
+        with Image.open(image_path) as source:
+            thumbnail = source.convert('RGB')
+        thumbnail.thumbnail((280, 280), Image.Resampling.LANCZOS)
+
+        copied = False
         for directory in teams_background_dirs:
-            os.makedirs(directory, exist_ok=True)
-            dest_path = os.path.join(directory, teams_filename)
-            shutil.copy2(image_path, dest_path)
-            logging.info(f"Copied Teams background to: {dest_path}")
-    
+            if not os.path.isdir(directory):
+                continue
+            try:
+                dest_path = os.path.join(directory, f'{image_id}.jpg')
+                thumbnail_path = os.path.join(directory, f'{image_id}_thumb.jpg')
+                shutil.copy2(image_path, dest_path)
+                thumbnail.save(thumbnail_path, 'JPEG', quality=90)
+                logging.info(f"Copied image and thumbnail to Teams directory: {dest_path}")
+                copied = True
+            except OSError as e:
+                logging.warning(f"Could not copy image to Teams directory {directory}: {e}")
+
+        if copied:
+            logging.info("Select the image in Teams video effects; availability is not guaranteed")
+        else:
+            logging.warning("No Teams background directory was available. Import the image in Teams: %s", os.path.abspath(image_path))
+
     except Exception as e:
         logging.error(f"Error setting Teams background: {e}")
 
@@ -294,20 +312,12 @@ def set_camera_background(image_path):
             shutil.copy2(image_path, destination)
             logging.info(f"Copied camera background to: {destination}")
         
-        escaped_image_path = image_path.replace('"', '\\"')
-        methods = [
-            f'defaults write com.apple.AVFoundation AVCaptureBackgroundImageURL -string "{escaped_image_path}"',
-            f'systemsetup -setdesktoppicture "{escaped_image_path}"'
-        ]
-        
-        for method in methods:
-            result = subprocess.run(method, shell=True, capture_output=True, text=True, check=False)
-            if result.returncode == 0:
-                logging.info(f"Successfully set camera background method: {method}")
-            else:
-                logging.warning(f"Camera background setting failed: {result.stderr}")
-        
-        logging.info(f"Camera background set to: {image_path}")
+        logging.warning(
+            "Camera background copied, not selected. While the camera is active, "
+            "open the macOS camera menu > Background > Choose Image and select: %s",
+            os.path.join(os.path.expanduser('~/Pictures/Camera Backgrounds/'),
+                         os.path.basename(image_path))
+        )
     
     except Exception as e:
         logging.error(f"Error setting Camera background: {e}")
@@ -317,6 +327,8 @@ def create_launch_agent():
     try:
         # Path to the current script
         script_path = os.path.abspath(__file__)
+        log_dir = os.path.expanduser('~/Library/Logs')
+        os.makedirs(log_dir, exist_ok=True)
         
         # Create a property list for the launch agent
         launch_agent = {
@@ -324,6 +336,8 @@ def create_launch_agent():
             'ProgramArguments': [sys.executable, script_path],
             'RunAtLoad': True,
             'KeepAlive': False,
+            'StandardOutPath': os.path.join(log_dir, 'bing_wallpaper_service.stdout.log'),
+            'StandardErrorPath': os.path.join(log_dir, 'bing_wallpaper_service.stderr.log'),
             'StartInterval': 86400  # Run once a day (24 hours)
         }
         

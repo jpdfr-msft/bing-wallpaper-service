@@ -1,6 +1,6 @@
 # Bing Wallpaper Service for macOS
 
-A simple service that automatically sets the Bing Image of the Day as your:
+A service that downloads the Bing Image of the Day for use as your:
 - Desktop wallpaper
 - Microsoft Teams background
 - macOS Camera background
@@ -8,7 +8,7 @@ A simple service that automatically sets the Bing Image of the Day as your:
 ## Features
 
 - Automatically downloads the Bing Image of the Day
-- Sets multiple backgrounds in one go
+- Sets the desktop wallpaper and copies the image for Teams and camera backgrounds
 - Auto-updates from GitHub repository
 - Easy installation as a Launch Agent
 
@@ -21,6 +21,12 @@ A simple service that automatically sets the Bing Image of the Day as your:
 The script overlays `files/emea-dn-logo.jpeg` at the top right of the image.
 The JPEG has an opaque background. Bing's photo title appears at the bottom
 right. If the logo is missing, the image is generated with the title only.
+
+The script copies the image and a thumbnail to existing local Teams background
+folders. Teams may not detect files copied this way, and selection is not automatic.
+Check Video effects before joining a meeting. If the image is missing, select Add
+new and choose the generated image path shown in the script log. During a meeting,
+open More actions > Video effects and settings and select Apply after choosing it.
 
 ## Installation
 
@@ -37,10 +43,26 @@ right. If the logo is missing, the image is generated with the title only.
 
 3. **Install as a Launch Agent**:
    ```
-  python3 bing_wallpaper.py --install
+   python3 -m venv venv
+   venv/bin/python -m pip install requests 'Pillow>=10.1'
+   venv/bin/python bing_wallpaper.py --install
    ```
   This will create a launch agent that runs at login and once daily, using the
   same Python environment. Install the dependencies in that environment first.
+  Reinstall after adding Pillow if an older agent still uses `/usr/bin/python3`.
+  Disable obsolete Bing launch agents that run older scripts; they can keep
+  downloading an unbranded image alongside this service. Startup errors are
+  recorded in `~/Library/Logs/bing_wallpaper_service.stderr.log`.
+
+### macOS camera selection
+
+The script copies the branded image but does **not** select it in macOS.
+While the camera is active, open the macOS camera menu > Background > Choose
+Image and choose the generated `bing-image-of-the-day.jpg` in
+`~/Pictures/Camera Backgrounds/`. The exact path is logged.
+This filename stays the same: each generation replaces its contents and the
+camera copy. macOS may cache an imported background; replacing the file does not
+guarantee that macOS refreshes it without manual selection.
 
 ## Manual Usage
 
