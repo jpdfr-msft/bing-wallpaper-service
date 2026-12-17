@@ -40,6 +40,20 @@ from PIL import Image, ImageDraw, ImageFont
 CURRENT_VERSION = "1.0.2"  # Update this version when releasing a new version
 REPO_URL = "https://api.github.com/repos/jpdfr-msft/bing-wallpaper-service/releases/latest"
 
+def extract_location_country(image_info):
+    copyright_text = image_info.get("copyright", "")
+    location = copyright_text.split("(", 1)[0].strip().rstrip(",")
+    location_parts = [part.strip() for part in location.split(",") if part.strip()]
+    if len(location_parts) > 1:
+        return location_parts[-1]
+    if location:
+        logging.warning(
+            "Bing did not provide a comma-separated country in copyright metadata; "
+            "using the available location"
+        )
+        return location
+    return image_info.get("title") or "Lieu non précisé"
+
 def setup_logging():
     log_dir = os.path.expanduser('~/Library/Logs')
     os.makedirs(log_dir, exist_ok=True)
@@ -123,7 +137,7 @@ def download_bing_image():
         image_info = image_data["images"][0]
         image_url = image_info["urlbase"]
         full_image_url = f"https://www.bing.com{image_url}_1920x1080.jpg"
-        title = image_info.get("title") or image_info.get("copyright") or "Bing Image of the Day"
+        label = extract_location_country(image_info)
 
         pictures_dir = os.path.expanduser('~/Pictures/Backgrounds')
         os.makedirs(pictures_dir, exist_ok=True)
@@ -160,7 +174,7 @@ def download_bing_image():
                 font = ImageFont.truetype(font_path, font_size)
             except OSError:
                 font = ImageFont.load_default(size=font_size)
-            lines = textwrap.wrap(title, width=max(10, width // font_size)) or [title]
+            lines = textwrap.wrap(label, width=max(10, width // font_size)) or [label]
             text = '\n'.join(lines)
             bounds = draw.multiline_textbbox((0, 0), text, font=font, spacing=6)
             text_width, text_height = bounds[2] - bounds[0], bounds[3] - bounds[1]

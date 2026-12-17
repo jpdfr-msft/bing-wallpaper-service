@@ -22,6 +22,22 @@ from bing_wallpaper import set_desktop_wallpaper, setup_logging
 
 
 class BackgroundServiceTests(unittest.TestCase):
+    def test_extracts_country_from_bing_copyright(self):
+        self.assertEqual(
+            bing_wallpaper.extract_location_country({
+                "title": "Titre marketing",
+                "copyright": "Train de Tadami traversant le pont n°1, Japon (© Getty Images)"
+            }),
+            "Japon"
+        )
+        self.assertEqual(
+            bing_wallpaper.extract_location_country({
+                "title": "Titre marketing",
+                "copyright": "Parc national, Utah, États-Unis (© photographe)"
+            }),
+            "États-Unis"
+        )
+
     def test_generation_replaces_same_image_and_camera_copy(self):
         photos = []
         for color in ('blue', 'green'):
@@ -56,12 +72,15 @@ class BackgroundServiceTests(unittest.TestCase):
             with Image.open(second_path) as rendered:
                 self.assertGreater(rendered.getpixel((200, 200))[1], 100)
 
-    def test_download_renders_logo_and_title(self):
+    def test_download_renders_logo_and_country(self):
         source_bytes = io.BytesIO()
         Image.new('RGB', (1920, 1080), 'blue').save(source_bytes, 'JPEG')
         logo_bytes = io.BytesIO()
         Image.new('RGB', (200, 100), 'red').save(logo_bytes, 'JPEG')
-        metadata = Mock(text='{"images":[{"urlbase":"/test","title":"Test photo title"}]}')
+        metadata = Mock(
+            text='{"images":[{"urlbase":"/test","title":"Marketing title",'
+                 '"copyright":"Test place, Testland (© photographer)"}]}'
+        )
         photo = Mock(content=source_bytes.getvalue())
 
         with tempfile.TemporaryDirectory() as home:

@@ -59,9 +59,11 @@ python3 bing_wallpaper.py
 3. **Sets Backgrounds**: Updates desktop wallpaper and copies images for Teams and camera backgrounds
 4. **Daily Updates**: When installed as a service, runs once per day
 
-The image includes Bing's photo title at the bottom right and, if present,
-`files/emea-dn-logo.jpeg` at the top right. The JPEG has an opaque background. Without the logo file,
-the script logs a warning and produces the image with the title only. Install
+The image includes the represented country's name at the bottom right and, if
+present, `files/emea-dn-logo.jpeg` at the top right. The country is extracted
+from Bing's copyright metadata; when unavailable, the location or image title
+is used. The JPEG has an opaque background. Without the logo file, the script
+logs a warning and produces the image with the country label only. Install
 the service from the Python environment where the dependencies are installed.
 
 The script copies the image and a thumbnail to existing local Teams background

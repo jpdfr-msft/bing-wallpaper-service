@@ -19,8 +19,9 @@ A service that downloads the Bing Image of the Day for use as your:
 - `requests` and `Pillow` (10.1 or later), installed with `python3 -m pip install requests 'Pillow>=10.1'`
 
 The script overlays `files/emea-dn-logo.jpeg` at the top right of the image.
-The JPEG has an opaque background. Bing's photo title appears at the bottom
-right. If the logo is missing, the image is generated with the title only.
+The JPEG has an opaque background. The country represented in the photo appears
+at the bottom right, extracted from Bing's copyright metadata. If the logo is
+missing, the image is generated with the country only.
 
 The script copies the image and a thumbnail to existing local Teams background
 folders. Teams may not detect files copied this way, and selection is not automatic.
